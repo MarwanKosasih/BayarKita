@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BayarKita — Bayar Tagihan & Isi Pulsa</title>
+<meta name="description" content="BayarKita — simulasi pembayaran tagihan listrik, PDAM, internet, SPP, dan isi pulsa dalam satu aplikasi." />
+
+<!-- Fonts: Plus Jakarta Sans & Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+<!-- QR Code generator (untuk QRIS simulasi) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- jsPDF (untuk cetak struk PDF) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- Chart.js (untuk statistik riwayat transaksi) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<a href="#mainContent" class="skip-link">Lompat ke konten utama</a>
+
+<div class="app-shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar__brand">
+      <span class="sidebar__logo"><span class="material-symbols-outlined">account_balance_wallet</span></span>
+      <div>
+        <span class="sidebar__brand-text">BayarKita</span>
+        <span class="sidebar__brand-sub">Premium Fintech</span>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <button type="button" class="sidebar__link is-active" data-nav-target="dashboard" aria-current="page">
+        <span class="material-symbols-outlined">home</span><span>Beranda</span>
+      </button>
+      <button type="button" class="sidebar__link" data-nav-target="tagihan">
+        <span class="material-symbols-outlined">payments</span><span>Bayar Tagihan</span>
+      </button>
+      <button type="button" class="sidebar__link" data-nav-target="spp">
+        <span class="material-symbols-outlined">school</span><span>Biaya Kuliah</span>
+      </button>
+      <button type="button" class="sidebar__link" data-nav-target="pulsa">
+        <span class="material-symbols-outlined">stay_current_portrait</span><span>Pulsa & Data</span>
+      </button>
+      <button type="button" class="sidebar__link" data-nav-target="riwayat">
+        <span class="material-symbols-outlined">history</span><span>Riwayat</span>
+      </button>
+
+      <!-- Admin-only menu -->
+      <div class="sidebar__separator admin-only is-hidden" id="adminSeparator"></div>
+      <span class="sidebar__label admin-only is-hidden" id="adminLabel">Admin Panel</span>
+      <button type="button" class="sidebar__link admin-only is-hidden" data-nav-target="adminUsers" id="adminUsersLink">
+        <span class="material-symbols-outlined">group</span><span>Kelola Pengguna</span>
+      </button>
+
+      <!-- Staff-only menu -->
+      <div class="sidebar__separator staff-only is-hidden" id="staffSeparator"></div>
+      <span class="sidebar__label staff-only is-hidden" id="staffLabel">Staff Panel</span>
+      <button type="button" class="sidebar__link staff-only is-hidden" data-nav-target="staffTx" id="staffTxLink">
+        <span class="material-symbols-outlined">list_alt</span><span>Semua Transaksi</span>
+      </button>
+    </nav>
+
+    <div class="sidebar__footer">
+      <label class="theme-switch">
+        <input type="checkbox" id="themeToggle" aria-label="Ganti tema gelap/terang">
+        <span class="theme-switch__label">
+          <span class="material-symbols-outlined">dark_mode</span>
+          <span>Dark Mode</span>
+          <span class="theme-switch__track"></span>
+        </span>
+      </label>
+      <button class="sidebar__logout" id="logoutBtn">
+        <span class="material-symbols-outlined">logout</span>
+        <span>Keluar</span>
+      </button>
+      <p class="sidebar__hint">Tugas Simulasi &mdash; Tidak ada transaksi nyata</p>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="app-main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="topbar__menu-btn" id="mobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <div class="topbar__title">
+        <h1 id="pageTitle">Beranda</h1>
+      </div>
+      <div class="topbar__balance">
+        <span class="material-symbols-outlined">account_balance_wallet</span>
+        <div>
+          <span>Saldo BayarKita</span>
+          <strong class="js-balance mono">Rp0</strong>
+        </div>
+      </div>
+      <div class="topbar__actions">
+        <!-- Search bar like reference -->
+        <div class="topbar__search">
+          <span class="material-symbols-outlined">search</span>
+          <input type="text" id="topbarSearchInput" placeholder="Search transactions, assets..." />
+        </div>
+        <button class="topbar__icon-btn" id="notifBtn" aria-label="Notifikasi" title="Notifikasi">
+          <span class="material-symbols-outlined">notifications</span>
+        </button>
+        <button class="topbar__icon-btn" aria-label="Support" title="Support">
+          <span class="material-symbols-outlined">help_outline</span>
+        </button>
+        <div class="topbar__profile" id="topbarUserProfile" title="Edit Profil" style="cursor: pointer;">
+          <div class="topbar__profile-info">
+            <strong id="topbarUserName">Adrian Valerius</strong>
+            <span id="topbarUserRole">PLATINUM MEMBER</span>
+          </div>
+          <div class="topbar__avatar" id="topbarAvatar">?</div>
+        </div>
+      </div>
+    </header>
+
+    <main id="mainContent" class="content">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section class="view-section is-active" id="section-dashboard" aria-labelledby="dashTitle">
+        <!-- Financial Overview Header -->
+        <div class="financial-overview-header">
+          <p class="financial-overview-subtitle">Financial Overview</p>
+          <div class="financial-overview-title">
+            <h2 id="dashTitle">Good morning, <span id="dashTitleName">User</span>.</h2>
+            <button class="btn-sm btn-outline"><span class="material-symbols-outlined">calendar_today</span> Last 30 Days</button>
+          </div>
+        </div>
+
+        <div class="balance-card">
+          <div class="balance-card__top">
+            <span>Total Portfolio Balance</span>
+            <span class="material-symbols-outlined" id="toggleBalanceBtn" style="cursor:pointer;" title="Sembunyikan / Tampilkan Saldo">contactless</span>
+          </div>
+          <strong class="js-balance mono balance-card__amount">Rp0</strong>
+          <div class="balance-card__bottom">
+            <div class="balance-card__holder">
+              <span class="label">CARD HOLDER</span>
+              <span class="value" id="cardHolderName">User</span>
+            </div>
+            <div class="balance-card__expiry">
+              <span class="label">EXPIRY</span>
+              <span class="value">09 / 28</span>
+            </div>
+            <div class="balance-card__logo">
+              <span class="circle-1"></span><span class="circle-2"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="promo-strip" style="background: linear-gradient(90deg, var(--color-primary-container), var(--color-surface)); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span class="material-symbols-outlined" style="color: var(--color-primary); font-size: 24px;">campaign</span>
+            <span style="font-size: 0.9rem; font-weight: 500; color: var(--color-on-surface);">Dapatkan <strong style="color: var(--color-primary);">Cashback 20%</strong> untuk pembayaran PDAM bulan ini!</span>
+          </div>
+          <button type="button" class="btn btn--sm btn--primary" style="white-space: nowrap;">Klaim Sekarang</button>
+        </div>
+
+        <div class="quick-section-header">
+          <h3>Akses Cepat</h3>
+          <a>Lihat Layanan</a>
+        </div>
+        <div class="quick-circles-grid">
+          <button type="button" class="circle-btn btn-topup">
+            <div class="circle-btn__icon"><span class="material-symbols-outlined">add</span></div>
+            <span>Top Up</span>
+          </button>
+          <button type="button" class="circle-btn" data-nav-target="tagihan">
+            <div class="circle-btn__icon"><span class="material-symbols-outlined">receipt_long</span></div>
+            <span>Pay Bills</span>
+          </button>
+          <button type="button" class="circle-btn" data-nav-target="spp">
+            <div class="circle-btn__icon"><span class="material-symbols-outlined">school</span></div>
+            <span>Tuition</span>
+          </button>
+          <button type="button" class="circle-btn" data-nav-target="pulsa">
+            <div class="circle-btn__icon"><span class="material-symbols-outlined">smartphone</span></div>
+            <span>Mobile</span>
+          </button>
+          <button type="button" class="circle-btn">
+            <div class="circle-btn__icon"><span class="material-symbols-outlined">more_horiz</span></div>
+            <span>More</span>
+          </button>
+        </div>
+
+        <div class="dash-grid">
+          <div class="panel">
+            <div class="panel__head">
+              <h3 class="section-label">Transaksi Terbaru</h3>
+              <button type="button" class="link-btn" data-nav-target="riwayat">Lihat semua</button>
+            </div>
+            <div id="dashboardRecentTx"></div>
+          </div>
+
+          <div class="panel panel--info">
+            <div class="panel--info__watermark">
+              <span class="material-symbols-outlined">verified_user</span>
+            </div>
+            <div class="panel--info__icon">
+              <span class="material-symbols-outlined">shield_lock</span>
+            </div>
+            <h4>Kenapa BayarKita?</h4>
+            <ul class="info-list">
+              <li>
+                <span class="material-symbols-outlined">check_circle</span>
+                <p>3 metode pembayaran: <strong>VA, QRIS, & Teller</strong></p>
+              </li>
+              <li>
+                <span class="material-symbols-outlined">check_circle</span>
+                <p>Struk otomatis, bisa dicetak / diunduh PDF</p>
+              </li>
+              <li>
+                <span class="material-symbols-outlined">check_circle</span>
+                <p>Riwayat & statistik pengeluaran tersimpan rapi</p>
+              </li>
+            </ul>
+            <div class="panel--info__quote">
+              <p>"Keamanan finansial Anda adalah prioritas utama teknologi kami."</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BAYAR TAGIHAN ================= -->
+      <section class="view-section" id="section-tagihan" aria-labelledby="tagihanTitle">
+        <h2 id="tagihanTitle" class="page-heading">Bayar Tagihan</h2>
+        <p class="page-subheading">Listrik, PDAM, internet, hingga tiket seminar — cek dan bayar dalam beberapa langkah.</p>
+
+        <div class="chip-row" id="billCategoryTabs"></div>
+
+        <div class="panel form-panel">
+          <form id="billCheckForm" novalidate>
+            <label for="billCustomerId">Nomor Pelanggan / ID Referensi</label>
+            <div class="input-with-btn">
+              <input type="text" id="billCustomerId" placeholder="Masukkan nomor" required autocomplete="off" />
+              <button type="submit" class="btn btn--primary"><span class="material-symbols-outlined">search</span> Cek Tagihan</button>
+            </div>
+            <span class="field-hint" id="billHint"></span>
+            <span class="field-error" id="billError" role="alert"></span>
+          </form>
+        </div>
+
+        <div class="is-hidden" id="billResultCard"></div>
+      </section>
+
+      <!-- ================= SPP / BIAYA KULIAH ================= -->
+      <section class="view-section" id="section-spp" aria-labelledby="sppTitle">
+        <h2 id="sppTitle" class="page-heading">Biaya Kuliah / SPP</h2>
+        <p class="page-subheading">Masukkan NIM untuk melihat seluruh cicilan semester, atau cek langsung dengan kode tagihan.</p>
+
+        <div class="two-col">
+          <div class="panel form-panel">
+            <form id="sppCheckForm" novalidate>
+              <label for="sppNim">Nomor Induk Mahasiswa (NIM)</label>
+              <div class="input-with-btn">
+                <input type="text" id="sppNim" placeholder="Contoh: 202310001" required autocomplete="off" inputmode="numeric" />
+                <button type="submit" class="btn btn--primary"><span class="material-symbols-outlined">search</span> Lihat Tagihan</button>
+              </div>
+              <span class="field-hint">Format: 9–12 digit angka</span>
+              <span class="field-error" id="sppError" role="alert"></span>
+            </form>
+          </div>
+
+          <div class="panel form-panel">
+            <form id="sppKodeForm" novalidate>
+              <label for="sppKode">Cek dengan Kode Tagihan</label>
+              <div class="input-with-btn">
+                <input type="text" id="sppKode" placeholder="Contoh: 986248962486" required autocomplete="off" />
+                <button type="submit" class="btn btn--secondary"><span class="material-symbols-outlined">qr_code</span> Cek Kode</button>
+              </div>
+              <span class="field-error" id="sppKodeError" role="alert"></span>
+              <div class="is-hidden" id="sppKodeResult"></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="is-hidden" id="sppResultWrap"></div>
+      </section>
+
+      <!-- ================= PULSA & PAKET DATA ================= -->
+      <section class="view-section" id="section-pulsa" aria-labelledby="pulsaTitle">
+        <h2 id="pulsaTitle" class="page-heading">Isi Pulsa & Paket Data</h2>
+        <p class="page-subheading">Pilih provider (otomatis terdeteksi dari nomor), lalu pilih nominal atau paket data.</p>
+
+        <h3 class="section-label">Pilih Provider</h3>
+        <div class="provider-grid" id="providerGrid"></div>
+
+        <div class="panel form-panel">
+          <form id="pulsaForm" novalidate>
+            <label for="pulsaPhone">Nomor Handphone</label>
+            <input type="tel" id="pulsaPhone" placeholder="08xxxxxxxxxx" required autocomplete="off" inputmode="numeric" />
+            <span class="field-hint" id="pulsaAutoDetect"></span>
+
+            <div class="tab-row">
+              <button type="button" class="tab-btn is-active" id="tabPulsa">Pulsa</button>
+              <button type="button" class="tab-btn" id="tabPaket">Paket Data</button>
+            </div>
+
+            <div class="chip-row" id="nominalGrid"></div>
+            <div class="paket-grid is-hidden" id="paketGrid"></div>
+
+            <div id="pulsaCustomWrap">
+              <label for="pulsaCustom">Atau masukkan nominal custom</label>
+              <input type="text" inputmode="numeric" id="pulsaCustom" placeholder="Contoh: 75.000" />
+            </div>
+
+            <span class="field-error" id="pulsaError" role="alert"></span>
+            <button type="submit" class="btn btn--primary btn--block"><span class="material-symbols-outlined">arrow_forward</span> Lanjutkan</button>
+          </form>
+        </div>
+
+        <div class="is-hidden" id="pulsaPreview"></div>
+      </section>
+
+      <!-- ================= RIWAYAT TRANSAKSI ================= -->
+      <section class="view-section" id="section-riwayat" aria-labelledby="riwayatTitle">
+        <h2 id="riwayatTitle" class="page-heading">Riwayat Transaksi</h2>
+        <p class="page-subheading">Semua transaksi tersimpan otomatis di perangkatmu (localStorage).</p>
+
+        <div class="history-toolbar">
+          <div class="chip-row" role="group" aria-label="Filter kategori">
+            <button type="button" class="chip is-active" data-history-filter="all">Semua</button>
+            <button type="button" class="chip" data-history-filter="pln">Listrik</button>
+            <button type="button" class="chip" data-history-filter="pdam">PDAM</button>
+            <button type="button" class="chip" data-history-filter="internet">Internet</button>
+            <button type="button" class="chip" data-history-filter="spp">SPP</button>
+            <button type="button" class="chip" data-history-filter="pulsa">Pulsa/Data</button>
+          </div>
+          <button type="button" class="btn btn--danger-outline" id="clearHistoryBtn">
+            <span class="material-symbols-outlined">delete</span> Hapus Riwayat
+          </button>
+        </div>
+
+        <div class="history-layout">
+          <div class="panel">
+            <div class="table-wrap">
+              <table class="data-table" aria-label="Riwayat transaksi">
+                <thead>
+                  <tr>
+                    <th scope="col">No. Transaksi</th>
+                    <th scope="col">Layanan</th>
+                    <th scope="col">Tanggal</th>
+                    <th scope="col">Metode</th>
+                    <th scope="col" class="text-right">Jumlah</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+              </table>
+              <div class="empty-state is-hidden" id="historyEmpty">
+                <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+                <p>Belum ada transaksi pada kategori ini.</p>
+              </div>
+            </div>
+            <div class="history-summary">
+              <span><strong id="historyTotalCount">0</strong> transaksi</span>
+              <span>Total: <strong class="mono" id="historyTotalAmount">Rp0</strong></span>
+            </div>
+          </div>
+
+          <div class="panel panel--chart">
+            <h3 class="section-label">Distribusi Pengeluaran</h3>
+            <canvas id="historyChart" height="220" aria-label="Grafik distribusi pengeluaran per kategori" role="img"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ADMIN: KELOLA PENGGUNA ================= -->
+      <section class="view-section admin-only is-hidden" id="section-adminUsers" aria-labelledby="adminUsersTitle">
+        <h2 id="adminUsersTitle" class="page-heading">Kelola Pengguna</h2>
+        <p class="page-subheading">Lihat, ubah role, atau hapus pengguna yang terdaftar di sistem.</p>
+
+        <div class="admin-stats" id="adminStats"></div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table" aria-label="Daftar pengguna">
+              <thead>
+                <tr>
+                  <th scope="col">Nama</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Terdaftar</th>
+                  <th scope="col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STAFF: SEMUA TRANSAKSI ================= -->
+      <section class="view-section staff-only is-hidden" id="section-staffTx" aria-labelledby="staffTxTitle">
+        <h2 id="staffTxTitle" class="page-heading">Semua Transaksi</h2>
+        <p class="page-subheading">Lihat seluruh transaksi dari semua pengguna.</p>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table" aria-label="Semua transaksi">
+              <thead>
+                <tr>
+                  <th scope="col">No. Transaksi</th>
+                  <th scope="col">Pengguna</th>
+                  <th scope="col">Layanan</th>
+                  <th scope="col">Tanggal</th>
+                  <th scope="col">Metode</th>
+                  <th scope="col" class="text-right">Jumlah</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="staffTxTableBody"></tbody>
+            </table>
+            <div class="empty-state is-hidden" id="staffTxEmpty">
+              <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+              <p>Belum ada transaksi.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Bottom nav (mobile) -->
+<nav class="bottom-nav" aria-label="Navigasi bawah">
+  <button type="button" class="bottom-nav__link is-active" data-nav-target="dashboard" aria-current="page">
+    <span class="material-symbols-outlined">home</span><span>Beranda</span>
+  </button>
+  <button type="button" class="bottom-nav__link" data-nav-target="tagihan">
+    <span class="material-symbols-outlined">payments</span><span>Tagihan</span>
+  </button>
+  <button type="button" class="bottom-nav__link" data-nav-target="pulsa">
+    <span class="material-symbols-outlined">stay_current_portrait</span><span>Pulsa</span>
+  </button>
+  <button type="button" class="bottom-nav__link" data-nav-target="spp">
+    <span class="material-symbols-outlined">school</span><span>SPP</span>
+  </button>
+  <button type="button" class="bottom-nav__link" data-nav-target="riwayat">
+    <span class="material-symbols-outlined">history</span><span>Riwayat</span>
+  </button>
+</nav>
+
+<!-- ============ MODAL: Top Up Saldo ============ -->
+<div class="modal-overlay" id="topupModal">
+  <div class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="topupModalTitle">
+    <div class="modal__head">
+      <h3 id="topupModalTitle">Top Up Saldo</h3>
+      <button type="button" class="btn-icon" data-close-modal="topupModal" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form id="topupForm" novalidate>
+      <div class="modal__body">
+        <label for="topupAmount" style="display:block; font-size:0.82rem; font-weight:600; color:var(--color-on-surface-variant); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.04em;">Nominal Top Up</label>
+        <input type="text" inputmode="numeric" id="topupAmount" placeholder="Contoh: 50.000" required autocomplete="off" style="width:100%; padding:14px 16px; border-radius:var(--radius-sm); border:1.5px solid var(--border); background:var(--color-surface); color:var(--color-on-surface); font-size:0.95rem; font-family:var(--font-body); outline:none; transition:border-color var(--transition), box-shadow var(--transition);" />
+        <span class="field-hint" style="display:block; font-size:0.76rem; color:var(--text-muted); margin-top:6px;">Minimal Rp 10.000</span>
+        <span class="field-error" id="topupError" role="alert" style="display:block; font-size:0.8rem; color:var(--color-danger); margin-top:8px; min-height:1em;"></span>
+        
+        <div class="chip-row" style="margin-top:16px;">
+          <button type="button" class="chip chip--topup" data-topup-nominal="50000">Rp50.000</button>
+          <button type="button" class="chip chip--topup" data-topup-nominal="100000">Rp100.000</button>
+          <button type="button" class="chip chip--topup" data-topup-nominal="250000">Rp250.000</button>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button type="submit" class="btn btn--primary btn--block">
+          <span class="material-symbols-outlined">add_circle</span> Lanjutkan
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: Edit Profil ============ -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal__head">
+      <h3 id="profileModalTitle">Edit Profil</h3>
+      <button type="button" class="btn-icon" data-close-modal="profileModal" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form id="profileForm" novalidate>
+      <div class="modal__body">
+        
+        <div style="display:flex; flex-direction:column; align-items:center; margin-bottom: 24px;">
+          <div class="profile-preview-wrapper" style="position:relative; width:90px; height:90px; border-radius:50%; margin-bottom:12px; background:var(--color-surface-container); border:2px solid var(--color-primary); display:flex; align-items:center; justify-content:center; overflow:hidden;">
+            <img id="profilePreviewImg" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none;">
+            <span id="profilePreviewInitials" style="font-size:2rem; font-weight:800; color:var(--color-primary);"></span>
+          </div>
+          <input type="file" id="profileInputPhoto" accept="image/*" style="display:none;">
+          <button type="button" class="btn btn--secondary btn--sm" onclick="document.getElementById('profileInputPhoto').click()">
+            <span class="material-symbols-outlined">photo_camera</span> Ubah Foto
+          </button>
+        </div>
+
+        <div class="form-panel">
+          <label for="profileInputName">Nama Lengkap</label>
+          <input type="text" id="profileInputName" required autocomplete="off" />
+
+          <label for="profileInputNim">NIM (Nomor Induk Mahasiswa)</label>
+          <input type="text" id="profileInputNim" placeholder="Opsional" autocomplete="off" />
+
+          <label for="profileInputJurusan">Jurusan</label>
+          <input type="text" id="profileInputJurusan" placeholder="Opsional" autocomplete="off" />
+
+          <label for="profileInputBio">Keterangan / Bio</label>
+          <textarea id="profileInputBio" rows="3" placeholder="Tambahkan deskripsi singkat..." style="width:100%; padding:14px 16px; border-radius:var(--radius-sm); border:1.5px solid var(--border); background:var(--color-surface); color:var(--color-on-surface); font-size:0.95rem; font-family:var(--font-body); outline:none; resize:vertical; transition:border-color var(--transition);"></textarea>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--outline" data-close-modal="profileModal">Batal</button>
+        <button type="submit" class="btn btn--primary">
+          <span class="material-symbols-outlined">save</span> Simpan Profil
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: Pilih Metode Pembayaran ============ -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+    <div class="modal__head">
+      <h3 id="paymentModalTitle">Metode Pembayaran</h3>
+      <button type="button" class="btn-icon" data-close-modal="paymentModal" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal__summary">
+      <span id="paymentSummaryTitle"></span>
+      <strong class="mono" id="paymentSummaryAmount"></strong>
+    </div>
+    <div class="modal__body" id="paymentMethodBody"></div>
+    <div class="modal__footer">
+      <button type="button" class="btn btn--primary btn--block is-hidden" id="paymentConfirmBtn">
+        <span class="material-symbols-outlined">lock</span> Konfirmasi & Bayar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: Struk / Bukti Pembayaran ============ -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+    <div class="modal__head">
+      <h3 id="receiptModalTitle">Bukti Pembayaran</h3>
+      <button type="button" class="btn-icon" data-close-modal="receiptModal" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal__body" id="receiptBody"></div>
+    <div class="modal__footer modal__footer--split">
+      <button type="button" class="btn btn--outline" id="printReceiptBtn"><span class="material-symbols-outlined">print</span> Cetak</button>
+      <button type="button" class="btn btn--outline" id="downloadPdfBtn"><span class="material-symbols-outlined">download</span> Unduh PDF</button>
+      <button type="button" class="btn btn--primary" id="closeReceiptBtn">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: Konfirmasi Hapus Riwayat ============ -->
+<div class="modal-overlay" id="confirmClearModal">
+  <div class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="confirmClearTitle">
+    <div class="modal__head">
+      <h3 id="confirmClearTitle">Hapus Riwayat?</h3>
+      <button type="button" class="btn-icon" data-close-modal="confirmClearModal" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal__body">
+      <p>Semua data riwayat transaksi di perangkat ini akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.</p>
+    </div>
+    <div class="modal__footer modal__footer--split">
+      <button type="button" class="btn btn--outline" data-close-modal="confirmClearModal">Batal</button>
+      <button type="button" class="btn btn--danger" id="confirmClearBtn">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: Notifikasi ============ -->
+<div class="modal-overlay" id="notifModal">
+  <div class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="notifModalTitle">
+    <div class="modal__head">
+      <h3 id="notifModalTitle">Notifikasi</h3>
+      <button type="button" class="btn-icon" data-close-modal="notifModal" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal__body" style="text-align: center; padding: 32px 16px;">
+      <span class="material-symbols-outlined" style="font-size: 48px; color: var(--color-surface-highest); margin-bottom: 12px; display: block;">notifications_paused</span>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">Belum ada notifikasi baru untuk Anda saat ini.</p>
+    </div>
+    <div class="modal__footer">
+      <button type="button" class="btn btn--outline btn--block" data-close-modal="notifModal">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="loading-spinner" aria-hidden="true"></div>
+    <p class="loading-box__text">Memproses...</p>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script src="js/auth.js"></script>
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

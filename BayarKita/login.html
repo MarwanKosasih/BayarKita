@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BayarKita — Login</title>
+  <meta name="description" content="Masuk ke BayarKita — platform pembayaran tagihan & isi pulsa premium." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-container: #F1F5F9;
+      --surface-high: #E2E8F0;
+      --surface-highest: #CBD5E1;
+      --border: rgba(0,0,0,0.1);
+      --border-focus: rgba(226,177,91,0.5);
+      --primary: #E2B15B;
+      --primary-light: #FFCD77;
+      --primary-dark: #c4922e;
+      --primary-container: #FFF8EA;
+      --on-primary: #FFFFFF;
+      --secondary: #B5CBC5;
+      --secondary-container: #E2E8F0;
+      --tertiary: #4DEDC9;
+      --error: #FFB4AB;
+      --error-container: #93000a;
+      --on-surface: #1E293B;
+      --on-surface-variant: #334155;
+      --outline: #94A3B8;
+      --text-muted: #64748B;
+      --font: 'Manrope', system-ui, sans-serif;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-lg: 24px;
+      --transition: 250ms cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--on-surface);
+      display: flex;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* ===== LAYOUT: SPLIT SCREEN ===== */
+    .login-page {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* LEFT PANEL — Branding */
+    .brand-panel {
+      flex: 1;
+      background: linear-gradient(160deg, #F8FAFC 0%, #F1F5F9 40%, #E2E8F0 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 48px;
+      perspective: 1200px; /* Perspective for 3D effect */
+    }
+
+    .brand-panel::before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      right: -20%;
+      width: 90%;
+      height: 160%;
+      background: radial-gradient(circle, rgba(226,177,91,0.10) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .brand-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -20%;
+      left: -10%;
+      width: 60%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(77,237,201,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .brand-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 440px;
+      transform-style: preserve-3d;
+      animation: float3D 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes float3D {
+      0% {
+        transform: rotateX(5deg) rotateY(-10deg) translateZ(10px);
+      }
+      100% {
+        transform: rotateX(-5deg) rotateY(10deg) translateZ(30px);
+      }
+    }
+
+    .brand-logo {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, var(--primary), #c4922e);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 28px;
+      box-shadow: 0 12px 40px rgba(226,177,91,0.25);
+    }
+
+    .brand-logo .material-symbols-outlined {
+      font-size: 40px;
+      color: var(--on-primary);
+      font-variation-settings: 'FILL' 1;
+    }
+
+    .brand-content h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      margin-bottom: 12px;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .brand-content h1 span {
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+
+    /* Feature pills */
+    .brand-features {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .feature-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+      transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+      transform: translateZ(15px); /* pop out a bit in 3D */
+    }
+
+    .feature-pill:hover {
+      transform: translateX(6px) translateZ(25px);
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    }
+
+    .feature-pill .material-symbols-outlined {
+      font-size: 24px;
+      color: var(--primary);
+    }
+
+    .feature-pill span {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* RIGHT PANEL — Form */
+    .form-panel {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .form-wrapper {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+    }
+
+    /* Glass card */
+    .auth-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--tertiary), var(--primary));
+      background-size: 200% 100%;
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .auth-card h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--on-surface);
+      margin-bottom: 4px;
+    }
+
+    .auth-card .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    /* Form elements */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-wrapper > .material-symbols-outlined {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 20px;
+      color: var(--outline);
+      transition: color var(--transition);
+      pointer-events: none;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 14px 14px 46px;
+      background: var(--surface);
+      border: 1.5px solid rgba(0,0,0,0.1);
+      border-radius: var(--radius-sm);
+      color: var(--on-surface);
+      font-family: var(--font);
+      font-size: 0.95rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+
+    .form-input::placeholder {
+      color: var(--outline);
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(226,177,91,0.15);
+    }
+
+    .form-input:focus + .material-symbols-outlined,
+    .form-input:focus ~ .material-symbols-outlined {
+      color: var(--primary);
+    }
+
+    /* Password toggle */
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--outline);
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      transition: color var(--transition);
+    }
+
+    .toggle-pass:hover {
+      color: var(--primary);
+    }
+
+    /* Select */
+    .form-select {
+      width: 100%;
+      padding: 14px 14px 14px 46px;
+      background: var(--surface);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-sm);
+      color: var(--on-surface);
+      font-family: var(--font);
+      font-size: 0.95rem;
+      appearance: none;
+      cursor: pointer;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='%239B8F7E' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+
+    .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(226,177,91,0.15);
+    }
+
+    /* Error message */
+    .form-error {
+      background: rgba(147,0,10,0.15);
+      border: 1px solid rgba(255,180,171,0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      color: var(--error);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      animation: shakeX 0.4s ease;
+    }
+
+    .form-error.show {
+      display: flex;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--primary), #c4922e);
+      color: var(--on-primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform var(--transition), box-shadow var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(226,177,91,0.30);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.98);
+    }
+
+    .btn-submit .material-symbols-outlined {
+      font-size: 20px;
+    }
+
+    /* Loading state */
+    .btn-submit.loading {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .btn-submit.loading::after {
+      content: '';
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid rgba(66,44,0,0.3);
+      border-top-color: var(--on-primary);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider span {
+      font-size: 0.78rem;
+      color: var(--outline);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Switch link */
+    .switch-link {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .switch-link a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color var(--transition);
+    }
+
+    .switch-link a:hover {
+      color: var(--primary-light);
+      text-decoration: underline;
+    }
+
+    /* Demo accounts hint */
+    .demo-accounts {
+      margin-top: 24px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .demo-accounts h4 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--outline);
+      margin-bottom: 10px;
+    }
+
+    .demo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      cursor: pointer;
+      transition: background var(--transition);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .demo-row:last-child {
+      border-bottom: none;
+    }
+
+    .demo-row:hover {
+      background: rgba(226,177,91,0.06);
+    }
+
+    .demo-row .role-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .demo-row .role-tag.admin {
+      background: rgba(226,177,91,0.15);
+      color: var(--primary);
+    }
+
+    .demo-row .role-tag.staff {
+      background: rgba(77,237,201,0.12);
+      color: var(--tertiary);
+    }
+
+    .demo-row .role-tag.user {
+      background: rgba(181,203,197,0.12);
+      color: var(--secondary);
+    }
+
+    .demo-row .demo-cred {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      font-family: 'Manrope', monospace;
+    }
+
+    /* Form transition */
+    .auth-form {
+      display: none;
+      animation: fadeSlideUp 350ms ease;
+    }
+
+    .auth-form.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Footer note */
+    .login-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.72rem;
+      color: var(--outline);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .brand-panel {
+        display: none;
+      }
+
+      .form-panel {
+        padding: 24px;
+      }
+
+      .auth-card {
+        padding: 28px;
+      }
+
+      /* Show mini branding on mobile */
+      .mobile-brand {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 28px;
+      }
+
+      .mobile-brand .brand-logo {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        margin-bottom: 14px;
+      }
+
+      .mobile-brand .brand-logo .material-symbols-outlined {
+        font-size: 28px;
+      }
+
+      .mobile-brand h1 {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #fff;
+      }
+
+      .mobile-brand h1 span {
+        background: linear-gradient(135deg, var(--primary-light), var(--primary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+    }
+
+    @media (min-width: 901px) {
+      .mobile-brand {
+        display: none;
+      }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--surface-highest); border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <div class="login-page">
+    <!-- LEFT: Branding Panel -->
+    <div class="brand-panel">
+      <div class="brand-content">
+        <div class="brand-logo">
+          <span class="material-symbols-outlined">account_balance_wallet</span>
+        </div>
+        <h1>Bayar<span>Kita</span></h1>
+        <p class="brand-subtitle">
+          Platform pembayaran tagihan rutin & isi pulsa terlengkap — cepat, aman, dan tanpa antre.
+        </p>
+        <div class="brand-features">
+          <div class="feature-pill">
+            <span class="material-symbols-outlined">shield_lock</span>
+            <span>Transaksi aman dengan 3 metode pembayaran</span>
+          </div>
+          <div class="feature-pill">
+            <span class="material-symbols-outlined">receipt_long</span>
+            <span>Struk otomatis — cetak atau unduh PDF</span>
+          </div>
+          <div class="feature-pill">
+            <span class="material-symbols-outlined">analytics</span>
+            <span>Statistik & riwayat pengeluaran tersimpan rapi</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Form Panel -->
+    <div class="form-panel">
+      <div class="form-wrapper">
+        <!-- Mobile branding (hidden on desktop) -->
+        <div class="mobile-brand">
+          <div class="brand-logo">
+            <span class="material-symbols-outlined">account_balance_wallet</span>
+          </div>
+          <h1>Bayar<span>Kita</span></h1>
+        </div>
+
+        <div class="auth-card">
+          <!-- ===== LOGIN FORM ===== -->
+          <form id="loginForm" class="auth-form active" novalidate>
+            <h2>Selamat Datang</h2>
+            <p class="subtitle">Masuk ke akun BayarKita Anda</p>
+
+            <div class="form-error" id="loginError">
+              <span class="material-symbols-outlined">error</span>
+              <span id="loginErrorText"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="loginEmail">Email</label>
+              <div class="input-wrapper">
+                <input type="email" id="loginEmail" class="form-input" placeholder="contoh@email.com" required autocomplete="email" />
+                <span class="material-symbols-outlined">mail</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword">Password</label>
+              <div class="input-wrapper">
+                <input type="password" id="loginPassword" class="form-input" placeholder="Masukkan password" required autocomplete="current-password" />
+                <span class="material-symbols-outlined">lock</span>
+                <button type="button" class="toggle-pass" data-target="loginPassword" aria-label="Tampilkan password">
+                  <span class="material-symbols-outlined">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="loginBtn">
+              <span class="material-symbols-outlined">login</span>
+              Masuk
+            </button>
+
+            <div class="switch-link">
+              Belum punya akun? <a id="showRegister">Daftar sekarang</a>
+            </div>
+
+
+          </form>
+
+          <!-- ===== REGISTER FORM ===== -->
+          <form id="registerForm" class="auth-form" novalidate>
+            <h2>Buat Akun Baru</h2>
+            <p class="subtitle">Daftarkan diri Anda di BayarKita</p>
+
+            <div class="form-error" id="registerError">
+              <span class="material-symbols-outlined">error</span>
+              <span id="registerErrorText"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="regName">Nama Lengkap</label>
+              <div class="input-wrapper">
+                <input type="text" id="regName" class="form-input" placeholder="Nama lengkap Anda" required autocomplete="name" />
+                <span class="material-symbols-outlined">person</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regEmail">Email</label>
+              <div class="input-wrapper">
+                <input type="email" id="regEmail" class="form-input" placeholder="contoh@email.com" required autocomplete="email" />
+                <span class="material-symbols-outlined">mail</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regPassword">Password</label>
+              <div class="input-wrapper">
+                <input type="password" id="regPassword" class="form-input" placeholder="Minimal 6 karakter" required autocomplete="new-password" />
+                <span class="material-symbols-outlined">lock</span>
+                <button type="button" class="toggle-pass" data-target="regPassword" aria-label="Tampilkan password">
+                  <span class="material-symbols-outlined">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regConfirmPassword">Konfirmasi Password</label>
+              <div class="input-wrapper">
+                <input type="password" id="regConfirmPassword" class="form-input" placeholder="Ulangi password" required autocomplete="new-password" />
+                <span class="material-symbols-outlined">lock</span>
+                <button type="button" class="toggle-pass" data-target="regConfirmPassword" aria-label="Tampilkan password">
+                  <span class="material-symbols-outlined">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regRole">Role / Peran</label>
+              <div class="input-wrapper">
+                <select id="regRole" class="form-select">
+                  <option value="user">Pengguna (User)</option>
+                  <option value="staff">Staff</option>
+                  <option value="admin">Administrator</option>
+                </select>
+                <span class="material-symbols-outlined">badge</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="registerBtn">
+              <span class="material-symbols-outlined">person_add</span>
+              Daftar
+            </button>
+
+            <div class="switch-link">
+              Sudah punya akun? <a id="showLogin">Masuk di sini</a>
+            </div>
+          </form>
+        </div>
+
+        <p class="login-footer">Tugas Simulasi — Tidak ada transaksi nyata</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    /* ===== DOM refs ===== */
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const showRegisterLink = document.getElementById("showRegister");
+    const showLoginLink = document.getElementById("showLogin");
+
+    /* ===== Toggle forms ===== */
+    showRegisterLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      loginForm.classList.remove("active");
+      registerForm.classList.add("active");
+    });
+
+    showLoginLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      registerForm.classList.remove("active");
+      loginForm.classList.add("active");
+    });
+
+    /* ===== Toggle password visibility ===== */
+    document.querySelectorAll(".toggle-pass").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        const icon = btn.querySelector(".material-symbols-outlined");
+        if (input.type === "password") {
+          input.type = "text";
+          icon.textContent = "visibility_off";
+        } else {
+          input.type = "password";
+          icon.textContent = "visibility";
+        }
+      });
+    });
+
+    /* ===== Demo account auto-fill ===== */
+    document.querySelectorAll(".demo-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        document.getElementById("loginEmail").value = row.dataset.email;
+        document.getElementById("loginPassword").value = row.dataset.pass;
+      });
+    });
+
+    /* ===== Login handler ===== */
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("loginError");
+      const errText = document.getElementById("loginErrorText");
+      const btn = document.getElementById("loginBtn");
+
+      errBox.classList.remove("show");
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      if (!email || !password) {
+        errText.textContent = "Email dan password wajib diisi.";
+        errBox.classList.add("show");
+        return;
+      }
+
+      btn.classList.add("loading");
+      btn.innerHTML = '<span class="material-symbols-outlined">hourglass_top</span> Memproses...';
+
+      // Simulate API delay
+      await new Promise((r) => setTimeout(r, 800));
+
+      const result = Auth.login(email, password);
+
+      if (!result.ok) {
+        errText.textContent = result.message;
+        errBox.classList.add("show");
+        btn.classList.remove("loading");
+        btn.innerHTML = '<span class="material-symbols-outlined">login</span> Masuk';
+        return;
+      }
+
+      // Success — redirect
+      btn.innerHTML = '<span class="material-symbols-outlined">check_circle</span> Berhasil! Mengalihkan...';
+      await new Promise((r) => setTimeout(r, 500));
+      window.location.href = "index.html";
+    });
+
+    /* ===== Register handler ===== */
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("registerError");
+      const errText = document.getElementById("registerErrorText");
+      const btn = document.getElementById("registerBtn");
+
+      errBox.classList.remove("show");
+
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const confirm = document.getElementById("regConfirmPassword").value;
+      const role = document.getElementById("regRole").value;
+
+      if (!name || !email || !password || !confirm) {
+        errText.textContent = "Semua field wajib diisi.";
+        errBox.classList.add("show");
+        return;
+      }
+
+      if (password !== confirm) {
+        errText.textContent = "Password dan konfirmasi tidak cocok.";
+        errBox.classList.add("show");
+        return;
+      }
+
+      btn.classList.add("loading");
+      btn.innerHTML = '<span class="material-symbols-outlined">hourglass_top</span> Mendaftarkan...';
+
+      await new Promise((r) => setTimeout(r, 800));
+
+      const result = Auth.register(name, email, password, role);
+
+      if (!result.ok) {
+        errText.textContent = result.message;
+        errBox.classList.add("show");
+        btn.classList.remove("loading");
+        btn.innerHTML = '<span class="material-symbols-outlined">person_add</span> Daftar';
+        return;
+      }
+
+      // Auto login after register
+      Auth.login(email, password);
+      btn.innerHTML = '<span class="material-symbols-outlined">check_circle</span> Berhasil! Mengalihkan...';
+      await new Promise((r) => setTimeout(r, 500));
+      window.location.href = "index.html";
+    });
+
+    /* ===== If already logged in, redirect ===== */
+    if (Auth.isLoggedIn()) {
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
